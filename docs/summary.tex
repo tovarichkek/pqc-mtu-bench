@@ -1,0 +1,175 @@
+% ======================================================================
+%  Краткая сводка результатов проекта
+%  Сборка: make pdf (xelatex)
+% ======================================================================
+\documentclass[12pt,a4paper]{extarticle}
+
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}[Ligatures=TeX]
+\newfontfamily\cyrillicfont{Liberation Serif}[Script=Cyrillic]
+\newfontfamily\cyrillicfontsf{Liberation Sans}[Script=Cyrillic]
+\newfontfamily\cyrillicfonttt{Liberation Mono}[Script=Cyrillic]
+\usepackage[english,russian]{babel}
+
+\usepackage{geometry}
+\geometry{left=25mm,right=20mm,top=20mm,bottom=20mm}
+\usepackage{setspace}
+\setlength{\parindent}{1.25cm}
+\usepackage{indentfirst}
+\tolerance=1000
+\emergencystretch=3em
+\usepackage{titlesec}
+\titleformat{\section}[block]{\normalfont\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.0ex plus .2ex}{0.5ex}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup[table]{labelsep=endash,justification=raggedright,singlelinecheck=false}
+\captionsetup[figure]{labelsep=endash,justification=centering,singlelinecheck=false}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{cm}{HTML}{2563EB}
+\definecolor{ch}{HTML}{DC2626}
+\addto\captionsrussian{%
+  \renewcommand{\tablename}{Таблица}%
+  \renewcommand{\figurename}{Рисунок}%
+}
+\input{generated/macros}
+
+\newcommand{\WorkTitle}{Бенчмарк гибридного постквантового обмена ключами для канала с жёстким ограничением по размеру пакета}
+
+\begin{document}
+\hypersetup{pdftitle={Краткая сводка результатов: \WorkTitle}}
+
+\begin{center}
+{\small Проект по дисциплине «Защита информации»\par}
+\vspace{0.4em}
+{\bfseries\large Краткая сводка результатов\par}
+\vspace{0.3em}
+{\itshape \WorkTitle\par}
+\vspace{0.2em}
+{\small 18 декабря 2026 г.\par}
+\end{center}
+
+\section{Что измерялось}
+
+Стенд сравнивает три режима обмена ключами: X25519, ML-KEM-768 и
+гибрид X25519 + ML-KEM-768. Для каждого режима измерено время
+криптографических операций (по 15\,000 измерений на операцию, пять
+независимых прогонов) и рассчитано полное время рукопожатия в канале с
+MTU 1500 и 576 байт, с фрагментацией и без неё, в режимах конвейерной
+передачи и stop-and-wait. Канал: IPv4/UDP, профили от 100 Мбит/с при
+RTT 20~мс до 250 кбит/с при RTT 200~мс. Все числа получены из
+\texttt{results/*.csv}; в проекте \TestsPassed{} проходящих тестов.
+
+\section{Ключевые результаты}
+
+\begin{table}[htbp]
+\centering
+\caption{Сводка по режимам: размеры, кадры при MTU 576, время}
+\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Режим & C$\to$S, Б & S$\to$C, Б & кадры & запрет фрагм. & крипто, мкс & 250 кбит/с, мс \\
+\midrule
+X25519 & 32 & 32 & 1+1 & проходит & \CryptoXTotal & \TimeXLow \\
+ML-KEM-768 & 1184 & 1088 & 3+2 & не проходит & \CryptoMlkemTotal & \TimeMlkemLow \\
+Гибрид & 1216 & 1120 & 3+3 & не проходит & \CryptoHybridTotal & \TimeHybridLow \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Гибридное рукопожатие стоит \CryptoHybridTotal~мкс против
+\CryptoXTotal~мкс у X25519 (примерно втрое) и \CryptoMlkemTotal~мкс у
+чистого ML-KEM-768.
+\item При MTU 1500 все режимы помещаются в один кадр в каждом
+направлении. При MTU 576 полезная нагрузка IPv4/UDP равна
+\PayloadLow~байт: ML-KEM требует трёх и двух кадров, гибрид~--- трёх и
+трёх.
+\item При запрете фрагментации на MTU 576 проходят только X25519;
+ML-KEM и гибрид не доставляются.
+\item На канале 250 кбит/с и RTT 200~мс полное время составляет
+\TimeXLow~мс у X25519, \TimeMlkemLow~мс у ML-KEM и \TimeHybridLow~мс у
+гибрида. Вклад криптографии~--- \CryptoShareHybridLow\,\%.
+\item Stop-and-wait при фрагментации добавляет четыре RTT: гибрид
+занимает \TimeHybridLowWait~мс вместо \TimeHybridLow~мс, ML-KEM~---
+\TimeMlkemLowWait~мс.
+\end{itemize}
+
+\textbf{Достоверность.} Каждая операция измерялась 15\,000 раз (пять
+прогонов по 200--3000 итераций) на CPU Intel i7-10700 с OpenSSL 3.5.7 и
+Python 3.14.7; в таблицах приведена медиана по прогонам. Канальная
+часть~--- аналитическая модель с заголовками IPv4/UDP, сериализацией,
+обработкой кадра и RTT. Исходные данные, код и тесты доступны в проекте,
+поэтому любое число можно пересчитать.
+
+\newpage
+\section{Из чего складывается время}
+
+В режиме stop-and-wait при MTU 576 и скорости 250 кбит/с полное время
+гибридного рукопожатия раскладывается так, как показано в
+таблице~\ref{tab:breakdown}. Криптография даёт доли миллисекунды,
+передача~--- десятки миллисекунд, а ожидание подтверждений на каждом
+фрагменте~--- сотни. Именно последняя строка объясняет, почему выбор
+стратегии фрагментации важнее выбора алгоритма.
+
+\input{generated/tab_breakdown}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth, height=5.6cm,
+  ybar, ymin=0, ymax=1200, ytick={0,200,400,600,800,1000},
+  symbolic x coords={x25519,mlkem,hybrid},
+  xtick=data,
+  xticklabels={X25519,ML-KEM-768,гибрид},
+  ylabel={полное время, мс},
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,font=\footnotesize},
+  bar width=14pt,
+  enlarge x limits=0.25,
+  tick label style={font=\footnotesize},
+  grid=major, grid style={gray!20},
+]
+\addplot+[fill=cm,draw=none] table[x=mode,y=pipelined] {../results/plots/handshake.dat};
+\addplot+[fill=ch,draw=none] table[x=mode,y=stopwait] {../results/plots/handshake.dat};
+\legend{без остановок,stop-and-wait}
+\end{axis}
+\end{tikzpicture}
+\caption{Рукопожатие при MTU 576, 250 кбит/с, RTT 200 мс}
+\label{fig:handshake}
+\end{figure}
+
+\section{Ограничения}
+
+Измерения выполнены на настольном CPU Intel i7-10700 под Linux с
+OpenSSL 3.5.7; на микроконтроллере соотношение может сместиться в пользу
+X25519. Модель канала детерминирована: нет потерь, джиттера и повторных
+передач, обработка кадра фиксирована на уровне 20~мкс, TLS-заголовки в
+основной конфигурации не учитываются, а Python добавляет около
+\PrimBaseline~мкс на вызов. Все исходные данные, код и тесты доступны в
+проекте, поэтому параметры модели можно изменить и пересчитать
+результаты одной командой.
+
+\section{Выводы}
+
+Ограничение MTU 576 байт~--- реальный фактор: постквантовые сообщения
+не помещаются в одну дейтаграмму, а при запрете фрагментации остаётся
+только классический обмен. Однако при разрешённой фрагментации и
+конвейерной передаче гибрид проигрывает X25519 всего в
+\RatioHybridXLow{} раза по полному времени, и почти всё это~--- передача
+2336 байт, а не вычисления. Стратегия stop-and-wait увеличивает время
+в 3--4 раза, поэтому её следует избегать на узкополосных каналах.
+
+Практическая рекомендация: сохранять гибридный режим как основной,
+поднимать MTU до 1280 байт (минимум IPv6) там, где это возможно, и
+применять конвейерную фрагментацию на уровне рукопожатия, если канал
+жёстко ограничен 576 байтами.
+
+\end{document}

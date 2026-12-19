@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="428" viewBox="0 0 740 428" role="img" aria-labelledby="title">
+<title id="title">Расчётное сетевое время при MTU 1500 и 576</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" font-size="12" fill="#152635">
+<text x="16" y="24" font-size="17" font-weight="bold">Время канала, мс</text>
+<text x="16" y="44">IPv4/UDP · 250 кбит/с · RTT 200 мс</text>
+<rect x="490" y="31" width="12" height="12" fill="#326eaa"/>
+<text x="508" y="42">MTU 1500</text>
+<rect x="603" y="31" width="12" height="12" fill="#925124"/>
+<text x="621" y="42">MTU 576</text>
+<text x="16" y="89">x25519</text>
+<rect x="205" y="70" width="335.79" height="12" fill="#326eaa"/>
+<text x="547.79" y="81">305,820</text>
+<rect x="205" y="86" width="335.79" height="12" fill="#925124"/>
+<text x="547.79" y="97">305,820</text>
+<text x="16" y="138">ml-kem-768</text>
+<rect x="205" y="119" width="413.37" height="12" fill="#326eaa"/>
+<text x="625.37" y="130">376,476</text>
+<rect x="205" y="135" width="416.39" height="12" fill="#925124"/>
+<text x="628.39" y="146">379,224</text>
+<text x="16" y="187">x25519+ml-kem-768</text>
+<rect x="205" y="168" width="415.62" height="12" fill="#326eaa"/>
+<text x="627.62" y="179">378,524</text>
+<rect x="205" y="184" width="419.64" height="12" fill="#925124"/>
+<text x="631.64" y="195">382,188</text>
+<text x="16" y="236">ml-kem-512</text>
+<rect x="205" y="217" width="388.63" height="12" fill="#326eaa"/>
+<text x="600.63" y="228">353,948</text>
+<rect x="205" y="233" width="390.65" height="12" fill="#925124"/>
+<text x="602.65" y="244">355,780</text>
+<text x="16" y="285">x25519+ml-kem-512</text>
+<rect x="205" y="266" width="390.88" height="12" fill="#326eaa"/>
+<text x="602.88" y="277">355,996</text>
+<rect x="205" y="282" width="392.90" height="12" fill="#925124"/>
+<text x="604.90" y="293">357,828</text>
+<text x="16" y="334">ml-kem-1024</text>
+<rect x="205" y="315" width="445.74" height="12" fill="#326eaa"/>
+<text x="657.74" y="326">405,956</text>
+<rect x="205" y="331" width="447.75" height="12" fill="#925124"/>
+<text x="659.75" y="342">407,788</text>
+<text x="16" y="383">x25519+ml-kem-1024</text>
+<rect x="205" y="364" width="447.99" height="12" fill="#326eaa"/>
+<text x="659.99" y="375">408,004</text>
+<rect x="205" y="380" width="450.00" height="12" fill="#925124"/>
+<text x="662.00" y="391">409,836</text>
+</g>
+</svg>

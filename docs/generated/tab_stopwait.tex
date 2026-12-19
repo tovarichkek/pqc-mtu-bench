@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\caption{Цена фрагментации в режиме stop-and-wait (MTU 576, 250 кбит/с, RTT 200 мс)}
+\label{tab:stopwait}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Режим & кадры C/S & передача, мс & ожидание ACK, мс & итого, мс \\
+\midrule
+X25519 & 1/1 & 3,84 & 0,00 & 204 \\
+ML-KEM-768 & 3/2 & 77,2 & 600 & 877 \\
+Гибрид & 3/3 & 80,1 & 800 & 1081 \\
+\bottomrule
+\end{tabular}
+\end{table}

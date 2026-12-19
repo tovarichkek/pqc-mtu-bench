@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "timestamp_utc": "2026-12-18T23:15:52+00:00",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "cpu": "AMD Ryzen 5 5500U with Radeon Graphics",
+  "openssl_cryptography": "OpenSSL 3.0.13 30 Jan 2024",
+  "cryptography": "41.0.7",
+  "pqcbench": "2.0.0",
+  "modes": [
+    "x25519"
+  ],
+  "runs": 21,
+  "iterations": 400,
+  "warmup": 20,
+  "seed": 2026,
+  "series": [
+    [
+      "control",
+      "timer_baseline"
+    ],
+    [
+      "x25519",
+      "keygen_and_public"
+    ],
+    [
+      "x25519",
+      "dh_exchange"
+    ],
+    [
+      "x25519",
+      "client_hello"
+    ],
+    [
+      "x25519",
+      "server_flight"
+    ],
+    [
+      "x25519",
+      "client_finish"
+    ],
+    [
+      "x25519",
+      "server_finish"
+    ],
+    [
+      "x25519",
+      "handshake"
+    ]
+  ]
+}

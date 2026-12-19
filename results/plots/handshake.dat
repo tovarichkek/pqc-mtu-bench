@@ -1,0 +1,4 @@
+mode pipelined stopwait
+x25519 203.992 203.992
+mlkem 277.460 877.460
+hybrid 280.597 1080.597

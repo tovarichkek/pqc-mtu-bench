@@ -1,0 +1,4 @@
+mode high low
+x25519 2 2
+mlkem 2 5
+hybrid 2 6

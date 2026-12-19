@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Примитивы: медиана и 95-й процентиль}
+\label{tab:primitives}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Операция & медиана, мкс & p95, мкс & выборка \\
+\midrule
+X25519 KeyGen & 27,6 & 28,0 & 15000 \\
+X25519 DH & 26,5 & 26,7 & 15000 \\
+ML-KEM-768 KeyGen & 85,1 & 87,3 & 15000 \\
+ML-KEM-768 Encaps & 25,5 & 25,6 & 15000 \\
+ML-KEM-768 Decaps & 30,5 & 31,2 & 15000 \\
+HKDF-SHA256 (гибрид) & 10,1 & 10,2 & 15000 \\
+пустой вызов (baseline) & 0,06 & 0,07 & 15000 \\
+\bottomrule
+\end{tabular}
+\end{table}

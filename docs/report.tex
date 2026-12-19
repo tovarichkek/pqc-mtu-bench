@@ -1,0 +1,763 @@
+% ======================================================================
+%  Проект по дисциплине «Защита информации»
+%  Тема: бенчмарк гибридного постквантового обмена ключами для канала
+%  с жёстким ограничением по размеру пакета
+%  Сборка: make pdf (xelatex). Шрифт Liberation Serif.
+% ======================================================================
+\documentclass[14pt,a4paper]{extarticle}
+
+% ---------- Шрифты и язык ----------
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}[Ligatures=TeX]
+\newfontfamily\cyrillicfont{Liberation Serif}[Script=Cyrillic]
+\newfontfamily\cyrillicfontsf{Liberation Sans}[Script=Cyrillic]
+\newfontfamily\cyrillicfonttt{Liberation Mono}[Script=Cyrillic]
+\usepackage[english,russian]{babel}
+
+% ---------- Геометрия страницы ----------
+\usepackage{geometry}
+\geometry{left=30mm,right=15mm,top=20mm,bottom=20mm}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\usepackage{indentfirst}
+\tolerance=800
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+
+% ---------- Заголовки ----------
+\usepackage{titlesec}
+\titleformat{\section}[block]{\normalfont\bfseries\centering}{\thesection}{0.6em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{1.0ex plus .2ex}{0.8ex}
+\titleformat{\subsection}[block]{\normalfont\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{0.9ex plus .2ex}{0.6ex}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\makeatletter
+\AtBeginDocument{\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.6em}}}
+\makeatother
+
+% ---------- Таблицы, рисунки, листинги ----------
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup[table]{labelsep=endash,justification=raggedright,singlelinecheck=false}
+\captionsetup[figure]{labelsep=endash,justification=centering,singlelinecheck=false}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.25cm,itemsep=0pt,topsep=.3ex,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.25cm,itemsep=0pt,topsep=.3ex,parsep=0pt}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!35},
+  showstringspaces=false,
+  aboveskip=3pt,belowskip=3pt
+}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\urlstyle{same}
+\usepackage{pgfplots}
+\usepackage{amsmath}
+\pgfplotsset{compat=1.18}
+\definecolor{cx}{HTML}{6B7280}
+\definecolor{cm}{HTML}{2563EB}
+\definecolor{ch}{HTML}{DC2626}
+
+\newif\ifsectbreak
+\sectbreakfalse
+\newcommand{\maybeBreak}{\ifsectbreak\clearpage\fi}
+
+\addto\captionsrussian{%
+  \renewcommand{\contentsname}{СОДЕРЖАНИЕ}%
+  \renewcommand{\refname}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}%
+  \renewcommand{\tablename}{Таблица}%
+  \renewcommand{\figurename}{Рисунок}%
+}
+
+% ---------- Числа из измерений (генерируются report.py) ----------
+\input{generated/macros}
+
+% ---------- Данные титульного листа ----------
+\newcommand{\University}{Федеральное государственное бюджетное образовательное учреждение\\высшего образования\\[0.4ex]«НАИМЕНОВАНИЕ УНИВЕРСИТЕТА»}
+\newcommand{\Faculty}{Факультет информационных технологий}
+\newcommand{\Department}{Кафедра информационной безопасности}
+\newcommand{\Discipline}{Защита информации}
+\newcommand{\WorkTitle}{Бенчмарк гибридного постквантового обмена ключами для канала с жёстким ограничением по размеру пакета}
+\newcommand{\StudentName}{И.~И.~Иванов}
+\newcommand{\StudentGroup}{группы ИБ-21}
+\newcommand{\TeacherName}{должность, уч.~степень}
+\newcommand{\TeacherShort}{И.~И.~Петров}
+\newcommand{\City}{Москва}
+\newcommand{\Year}{2026}
+
+\begin{document}
+\hypersetup{pdftitle={\WorkTitle},pdfauthor={\StudentName},pdfsubject={Проект по дисциплине «\Discipline»}}
+
+% ======================= ТИТУЛЬНЫЙ ЛИСТ =======================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+{\fontsize{12}{16}\selectfont МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ\par}
+\vspace{0.6em}
+{\fontsize{12}{16}\selectfont \University\par}
+\vspace{1.2em}
+{\fontsize{12}{16}\selectfont \Faculty\par}
+{\fontsize{12}{16}\selectfont \Department\par}
+\vfill
+{\bfseries\fontsize{16}{20}\selectfont ПРОЕКТ\par}
+\vspace{0.3em}
+{\fontsize{12}{16}\selectfont Пояснительная записка\par}
+\vspace{0.8em}
+{\fontsize{14}{18}\selectfont по дисциплине «\Discipline»\par}
+\vspace{0.8em}
+{\fontsize{14}{18}\selectfont на тему:\par}
+\vspace{0.4em}
+{\bfseries\fontsize{14}{18}\selectfont «\WorkTitle»\par}
+\vfill
+\begin{flushright}
+\begin{minipage}{0.52\textwidth}
+Выполнил:\par
+студент \StudentGroup\par
+\StudentName\par
+\vspace{0.8em}
+Проверил:\par
+\TeacherName\par
+\TeacherShort\par
+\end{minipage}
+\end{flushright}
+\vfill
+{\fontsize{14}{18}\selectfont \City~--- \Year\par}
+\end{titlepage}
+
+\setcounter{page}{2}
+
+% ======================= СОДЕРЖАНИЕ =======================
+{\small\tableofcontents}
+\newpage
+
+% ======================= ВВЕДЕНИЕ =======================
+\section*{ВВЕДЕНИЕ}
+\addcontentsline{toc}{section}{ВВЕДЕНИЕ}
+
+Переход к постквантовой криптографии перестал быть теоретическим
+упражнением: стандарт ML-KEM опубликован NIST в августе 2024 года
+\cite{fips203}, гибридная группа X25519MLKEM768 уже используется в TLS~1.3
+\cite{hybriddesign,tlsmlkem}, а регуляторы рекомендуют совмещать
+классический и постквантовый обмен на время миграции \cite{nist8547,bsi}.
+Причина спешки~--- атака «записать сейчас, расшифровать потом»: пассивный
+наблюдатель может хранить рукопожатия и расшифровать их после появления
+достаточно большого квантового компьютера. Для защиты от неё обмен
+ключами должен стать постквантовым уже сегодня, даже если данные живут
+годами.
+
+Плата за постквантовую стойкость~--- размер сообщений. Инкапсуляционный
+ключ ML-KEM-768 занимает 1184 байта, шифртекст~--- 1088 байт
+\cite{fips203,tlsmlkem}, тогда как открытый ключ X25519~--- 32 байта
+\cite{rfc7748}. В интернете это почти незаметно, но в узкополосных и
+жёстко ограниченных каналах (IoT, спутниковые и радиоканалы, DTLS поверх
+UDP, промышленные сети) сообщение рукопожатия может не помещаться в один
+пакет. Возникает практический вопрос: насколько сильно ограничение MTU
+1500 и 576 байт удорожает гибридное рукопожатие по сравнению с X25519 и
+чистым ML-KEM-768 и что происходит, когда фрагментация запрещена.
+
+\textbf{Объект}~--- протоколы обмена ключами X25519, ML-KEM-768 и их
+гибридная комбинация. \textbf{Предмет}~--- время выполнения
+криптографических операций и время передачи сообщений рукопожатия в
+канале с ограничением размера пакета. \textbf{Цель}~--- измерить и
+сопоставить три режима на стенде и в модели канала с MTU 1500 и 576
+байт, включая режим без фрагментации.
+
+Задачи: разобрать протокольный профиль и размеры сообщений; реализовать
+три режима с общим интерфейсом и гибридным комбинированием секретов;
+построить модель канала с учётом заголовков, фрагментации, задержки и
+стратегии stop-and-wait; провести микробенчмарк и статистическую
+обработку; собрать тесты; оформить результаты и рекомендации.
+\textbf{Метод}~--- натурный микробенчмарк библиотечных реализаций,
+аналитическая модель передачи и проверка воспроизводимости тестами.
+
+% ======================= 1 =======================
+\maybeBreak
+\section{Постановка задачи}
+
+\subsection{Сценарий и ограничения}
+
+Рассматривается двухполётное рукопожатие, аналогичное обмену
+\texttt{key\_share} в TLS~1.3 \cite{tls13}: инициатор отправляет
+клиентский полёт, ответчик~--- серверный, после чего обе стороны
+вычисляют общий секрет. Канал передачи имеет жёсткое ограничение на
+размер одного пакета (MTU). Проверяются два значения: 1500 байт
+(типичный Ethernet) и 576 байт (минимальный размер дейтаграммы, который
+обязан принимать любой узел IPv4 \cite{ipv4}). Дополнительно
+рассматривается сценарий, в котором фрагментация запрещена: пакет
+больше MTU не доставляется, а не разрезается на части.
+
+Ограничение по размеру пакета~--- не то же самое, что ограничение по
+размеру сообщения. Протокол может разбить сообщение на несколько
+записей или дейтаграмм на своём уровне, но каждая дейтаграмма всё равно
+должна уложиться в MTU. Поэтому в работе разделены три величины:
+размер логического сообщения, число кадров после фрагментации и
+допустимость режима при запрете фрагментации.
+
+Модель канала учитывает заголовки IPv4/UDP (28 байт), IPv6/UDP
+(48 байт) и DTLS~1.3 (13 байт заголовка записи и 16 байт тега AEAD
+поверх UDP/IPv4 \cite{dtls13}). Базовая конфигурация~--- IPv4/UDP.
+Скорости и задержки взяты из четырёх профилей: 100 Мбит/с при RTT
+20~мс, 10 Мбит/с при 50~мс, 1 Мбит/с при 100~мс и 250 кбит/с при
+200~мс. Профили не претендуют на охват всех сетей, но покрывают
+диапазон от офисной локальной сети до узкополосного канала.
+
+\subsection{Режимы обмена}
+
+Сравниваются три режима.
+
+\begin{enumerate}
+\item \textbf{X25519}~--- классический обмен Диффи~--- Хеллмана на
+кривой Curve25519, по 32 байта в каждом направлении \cite{rfc7748}.
+\item \textbf{ML-KEM-768}~--- постквантовый механизм инкапсуляции
+ключей по FIPS~203: инициатор отправляет ключ инкапсуляции (1184
+байта), ответчик возвращает шифртекст (1088 байт) \cite{fips203}.
+\item \textbf{X25519+ML-KEM-768}~--- гибрид: клиентский полёт содержит
+X25519-долю и ключ инкапсуляции (1216 байт), серверный~--- долю X25519
+и шифртекст (1120 байт). Секреты объединяются через HKDF-SHA256 с
+привязкой транскрипта.
+\end{enumerate}
+
+Гибридный режим реализует рекомендацию draft-ietf-tls-hybrid-design:
+сообщения компонентов конкатенируются, а общий секрет должен оставаться
+стойким, пока стойк хотя бы один компонент \cite{hybriddesign}. В
+отличие от простой конкатенации секретов, применяемой в черновике,
+здесь используется HKDF с солью из хеша обоих полётов: это связывает
+производный ключ с конкретным рукопожатием и исключает подмену
+шифртекста или доли без изменения итогового секрета. По духу конструкция
+близка к X-Wing \cite{xwing}, но не повторяет её побайтово.
+
+\subsection{Метрики и проверяемые гипотезы}
+
+Измеряются: время генерации ключей, время формирования полётов, время
+завершения, полное время рукопожатия, число кадров, объём трафика и
+полное время передачи с учётом задержки. Проверяются гипотезы:
+
+\begin{itemize}
+\item H1: гибридное рукопожатие дороже X25519 по CPU, но кратно, а не
+на порядки;
+\item H2: при MTU 576 сообщения ML-KEM и гибрида требуют фрагментации,
+а при запрете фрагментации проходят только X25519;
+\item H3: на медленном канале вклад криптографии пренебрежимо мал по
+сравнению с передачей и задержкой;
+\item H4: стратегия stop-and-wait при фрагментации даёт кратный рост
+времени за счёт дополнительных RTT.
+\end{itemize}
+
+% ======================= 2 =======================
+\maybeBreak
+\section{Теоретические основы}
+
+\subsection{ML-KEM-768}
+
+ML-KEM построен на модульных решётках и стандартизован в FIPS~203
+\cite{fips203}. Схема включает три алгоритма: KeyGen, Encaps и Decaps.
+Для ML-KEM-768 открытый ключ инкапсуляции занимает 1184 байта,
+расширенный секретный ключ~--- 2400 байт, шифртекст~--- 1088 байт,
+общий секрет~--- 32 байта. Уровень стойкости соответствует категории~3
+NIST (примерно как у AES-192).
+
+Корректность и стойкость обеспечиваются преобразованием
+Фудзисаки~--- Окамото: при неверном шифртексте Decaps не возвращает
+ошибку, а выдаёт псевдослучайный секрет (implicit rejection). Это важно
+для протокола: сторона не может отличить повреждённый шифртекст от
+корректного по коду возврата, и целостность должна проверяться на
+уровне рукопожатия. В реализации это поведение закреплено тестом:
+модификация одного байта шифртекста даёт другой 32-байтовый секрет без
+исключения.
+
+С точки зрения производительности ML-KEM-768 асимметричен: генерация
+ключа заметно дороже инкапсуляции. В наших измерениях KeyGen занимает
+\PrimKeygen~мкс, инкапсуляция~--- \PrimEncaps~мкс, декапсуляция~---
+\PrimDecaps~мкс. Именно генерация ключа определяет стоимость первого
+полёта.
+
+\subsection{X25519}
+
+X25519~--- функция Диффи~--- Хеллмана на кривой Монтгомери Curve25519
+\cite{rfc7748}. Открытый ключ и общий секрет имеют длину 32 байта,
+что делает сообщения рукопожатия минимальными. Классическая стойкость
+оценивается примерно в 128 бит, но к атаке Шора на квантовом
+компьютере схема нестойка: именно поэтому её сочетание с ML-KEM и
+рассматривается как переходное решение.
+
+\subsection{Гибридный обмен и комбинирование секретов}
+
+Гибридные схемы нужны на время миграции: они сохраняют классическую
+стойкость и добавляют постквантовую. Черновик TLS-гибридов описывает
+конкатенацию открытых ключей и шифртекстов и прямое использование
+конкатенации секретов в расписании ключей TLS~1.3 \cite{hybriddesign}.
+Практическая группа X25519MLKEM768 уже применяется в браузерах и
+поддерживается OpenSSL~3.5 \cite{openssl35}; в нашем стенде используется
+именно она.
+
+У комбинирования есть тонкость: недостаточно сложить два секрета
+побитово. Нужна функция, стойкая при компрометации одного компонента,
+и привязка к транскрипту, чтобы атакующий не мог переклеить шифртекст
+из другого рукопожатия. В работе используется HKDF-SHA256:
+$K = \mathrm{HKDF}(ss_x \| ss_k,\ \mathrm{salt} = H(M_c \| M_s),\,
+\mathrm{info})$, где $M_c$ и $M_s$~--- оба полёта. Тесты проверяют, что
+изменение любого секрета, любого полёта или доменной метки меняет $K$.
+
+\subsection{MTU, фрагментация и транспортные протоколы}
+
+Минимальный MTU IPv4 равен 576 байтам: каждый узел обязан принять
+дейтаграмму такого размера \cite{ipv4}. После вычета 20 байт заголовка
+IPv4 и 8 байт UDP остаётся 548 байт полезной нагрузки. Для IPv6
+минимальный MTU равен 1280 байтам \cite{ipv6}, полезная нагрузка
+IPv6/UDP~--- 1232 байта. Это важное практическое наблюдение: при
+MTU~1280 гибридное сообщение 1216 байт ещё помещается в одну
+дейтаграмму, а при 576~--- уже нет.
+
+DTLS~1.3 добавляет к каждой записи 13 байт заголовка и 16 байт тега
+AEAD \cite{dtls13}, уменьшая полезную нагрузку при MTU 576 до 519
+байт. QUIC требует, чтобы дейтаграмма была не меньше 1200 байт
+\cite{quic}, поэтому в QUIC проблема 576 байт обычно не возникает, но
+в CoAP/DTLS и других UDP-профилях IoT она реальна. Обнаружение MTU
+(DPLPMTUD) позволяет подобрать размер, но не отменяет жёсткого нижнего
+предела и риска «чёрных дыр» при блокировке ICMP \cite{dplpmtud}.
+
+Наконец, нужно различать фрагментацию IP и фрагментацию на уровне
+протокола. Если IP-фрагментация запрещена (например, в QUIC или в
+некоторых DTLS-профилях), сообщение больше MTU всё равно можно передать
+несколькими записями или несколькими сообщениями рукопожатия. Цена~---
+дополнительные пакеты и, при остановке с ожиданием подтверждения,
+дополнительные RTT.
+
+% ======================= 3 =======================
+\maybeBreak
+\section{Методика}
+
+\subsection{Стенд и программная среда}
+
+Измерения выполнены на CPU Intel Core i7-10700 (8 логических потоков)
+под Linux, Python 3.14.7 и библиотекой \texttt{cryptography} 50.0.0,
+которая использует OpenSSL 3.5.7 с нативной поддержкой ML-KEM-768 и
+X25519. Параметры стенда сведены в таблицу~\ref{tab:environment}.
+
+\input{generated/tab_environment}
+
+Криптографические примитивы берутся из библиотеки, а не пишутся
+вручную: это исключает ошибки реализации и отражает реальные
+характеристики распространённого стека. Гибридный комбинатор и модель
+канала реализованы в проекте и покрыты тестами.
+
+\subsection{Микробенчмарк}
+
+Время измеряется функцией \texttt{time.perf\_counter\_ns} поштучно для
+каждой операции. Перед серией выполняется прогрев (50 вызовов), затем
+калибровка: число итераций подбирается так, чтобы серия длилась около
+секунды, с ограничением 200--3000 итераций. Выполняется пять независимых
+прогонов; в таблицах приводится медиана по прогонам, в приложении~---
+95-й процентиль. Суммарно на каждую операцию приходится 15\,000
+измерений, что позволяет устойчиво оценить медиану, но не даёт
+микросекундной точности на уровне отдельных вызовов.
+
+Накладные расходы Python оцениваются отдельной серией «пустого вызова»:
+медиана \PrimBaseline~мкс. Это нижняя граница погрешности; она мала по
+сравнению с десятками микросекунд криптографических операций, но
+означает, что абсолютные значения для X25519 следует воспринимать как
+«библиотека плюс интерпретатор», а не как чистый OpenSSL.
+
+\subsection{Модель канала}
+
+Пусть $L$~--- длина сообщения, $H$~--- суммарные заголовки кадра,
+$MTU$~--- предел. Число кадров при разрешённой фрагментации
+\begin{equation}
+n = \left\lceil \frac{L}{MTU-H} \right\rceil ,
+\end{equation}
+а время сериализации
+\begin{equation}
+T_{\text{ser}} = \frac{8\,(L + nH)}{R},
+\end{equation}
+где $R$~--- битовая скорость. К этому добавляются обработка каждого
+кадра $n t_p$, распространение $RTT/2$ на полёт и, в режиме
+stop-and-wait, ожидание подтверждения $(n-1)RTT$ на полёт. Полное
+время рукопожатия складывается из времени вычислений, сериализации обоих
+полётов, обработки, распространения и ожиданий:
+\begin{equation}
+T = T_{\text{crypto}} + T_{\text{ser}}^{(c)} + T_{\text{ser}}^{(s)}
++ n_c t_p + n_s t_p + RTT + W .
+\end{equation}
+
+Модель намеренно детерминирована: нет потерь, джиттера, конкуренции за
+канал и повторных передач. Обработка кадра принята равной 20~мкс. Такая
+идеализация занижает абсолютные значения, но сохраняет соотношения
+между режимами, которые и являются предметом сравнения.
+
+\subsection{Ограничения методики}
+
+Основные ограничения: измерения выполнены на одной машине без
+закрепления за ядром; Python добавляет единицы микросекунд; модель не
+учитывает потери и повторные передачи; в основной конфигурации не
+моделируются TLS-заголовки и паддинг (вариант DTLS проверяется
+отдельно). Кроме того, в микробенчмарке завершение рукопожатия
+выполняется на одном и том же шифртексте, что не влияет на время
+Decaps, но означает повторное использование входа. Все исходные данные
+и код доступны в проекте, поэтому ограничения можно снять, изменив
+параметры модели.
+
+% ======================= 4 =======================
+\maybeBreak
+\section{Реализация}
+
+\subsection{Архитектура}
+
+Проект организован как Python-пакет \texttt{pqcbench} с модулями:
+\texttt{modes} (три режима и общий интерфейс), \texttt{kdf} (HKDF и
+привязка транскрипта), \texttt{channel} (кадры, MTU, время передачи),
+\texttt{bench} (микробенчмарк и сбор данных), \texttt{stats}
+(медиана, процентили), \texttt{report} (генерация LaTeX-таблиц и данных
+для графиков) и \texttt{cli}. Документы собираются из данных
+автоматически: числа в таблицах и подписи в тексте не вводятся вручную,
+а подставляются из \texttt{results/*.csv}.
+
+Интерфейс режима состоит из трёх вызовов: \texttt{client\_hello},
+\texttt{server\_flight} и \texttt{client\_finish}. Такая форма
+соответствует двум полётам и позволяет измерять каждый этап отдельно и
+целиком. Гибридный режим использует порядок, принятый для
+X25519MLKEM768: клиент присылает долю X25519 и ключ инкапсуляции,
+сервер~--- долю X25519 и шифртекст \cite{tlsmlkem}.
+
+\subsection{Протокольный профиль}
+
+Размеры сообщений берутся из стандарта и проверяются тестами:
+X25519~--- 32 и 32 байта, ML-KEM-768~--- 1184 и 1088 байт, гибрид~---
+1216 и 1120 байт. Для MTU 576 после вычета заголовков IPv4/UDP остаётся
+\PayloadLow~байт полезной нагрузки, поэтому 1184 байта делятся на три
+кадра, 1088~--- на два, 1216~--- на три, 1120~--- на три. При MTU 1500
+(\PayloadHigh~байт полезной нагрузки) любое сообщение помещается в один
+кадр.
+
+\subsection{Тесты и воспроизводимость}
+
+Набор включает \TestsPassed{} тестов: размеры и согласование секретов
+для всех режимов, поведение ML-KEM при повреждённом шифртексте,
+доменная сепарация и привязка транскрипта в комбинаторе, математика
+фрагментации и границы MTU, режим запрета фрагментации, stop-and-wait,
+пресеты заголовков, статистика, схема CSV, генерация таблиц и коды
+возврата CLI. Тесты запускаются командой \texttt{make test}; лог
+сохраняется в \texttt{results/test.log}. Сборка PDF~--- \texttt{make pdf},
+полный цикл~--- \texttt{make all}.
+
+% ======================= 5 =======================
+\maybeBreak
+\section{Результаты}
+
+\subsection{Стоимость криптографических операций}
+
+Медианные значения приведены в таблице~\ref{tab:crypto-main}, примитивы~---
+в таблице~\ref{tab:primitives}. Гибридное рукопожатие занимает
+\CryptoHybridTotal~мкс против \CryptoXTotal~мкс у X25519 и
+\CryptoMlkemTotal~мкс у ML-KEM-768. Таким образом, гибрид дороже
+X25519 примерно втрое, что подтверждает H1: рост кратный, а не на
+порядки.
+
+\begin{table}[htbp]
+\centering
+\caption{Медианное время операций рукопожатия}
+\label{tab:crypto-main}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Режим & hello, мкс & server, мкс & finish, мкс & рукопожатие, мкс \\
+\midrule
+X25519 & \CryptoXHello & \CryptoXServer & \CryptoXFinish & \CryptoXTotal \\
+ML-KEM-768 & \CryptoMlkemHello & \CryptoMlkemServer & \CryptoMlkemFinish & \CryptoMlkemTotal \\
+Гибрид & \CryptoHybridHello & \CryptoHybridServer & \CryptoHybridFinish & \CryptoHybridTotal \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\textwidth, height=7cm,
+  ybar, ymode=log, log basis y=10,
+  ymin=10, ymax=700,
+  symbolic x coords={hello,server,finish,handshake},
+  xtick=data,
+  xticklabels={hello,server,finish,рукопожатие},
+  ylabel={медиана, мкс},
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=3,draw=none,font=\footnotesize},
+  bar width=5pt,
+  enlarge x limits=0.18,
+  grid=major, grid style={gray!20},
+  tick label style={font=\footnotesize},
+]
+\addplot+[fill=cx,draw=none] table[x=op,y=x25519] {../results/plots/crypto.dat};
+\addplot+[fill=cm,draw=none] table[x=op,y=mlkem] {../results/plots/crypto.dat};
+\addplot+[fill=ch,draw=none] table[x=op,y=hybrid] {../results/plots/crypto.dat};
+\legend{X25519,ML-KEM-768,гибрид}
+\end{axis}
+\end{tikzpicture}
+\caption{Время этапов рукопожатия по режимам (логарифмическая шкала)}
+\label{fig:crypto}
+\end{figure}
+
+Видно, что клиентский полёт ML-KEM и гибрида определяется генерацией
+ключа (\PrimKeygen~мкс), а не инкапсуляцией (\PrimEncaps~мкс). Для X25519
+картина обратная: генерация и обмен сравнимы (\PrimXKeygen{} и
+\PrimExchange~мкс), поэтому серверный полёт дороже клиентского. Гибрид
+складывает стоимости компонентов и добавляет KDF (\PrimKdf~мкс).
+Полученные значения согласуются
+с порядком величин для OpenSSL на настольном CPU; существенное
+расхождение на порядок означало бы ошибку методики.
+
+\input{generated/tab_primitives}
+
+\subsection{Размеры и число кадров}
+
+Таблица~\ref{tab:frames} показывает размеры и число кадров. При MTU
+1500 все режимы укладываются в один кадр в каждом направлении. При
+MTU 576 X25519 по-прежнему занимает по одному кадру, ML-KEM требует
+трёх кадров в прямом направлении и двух в обратном, гибрид~--- трёх и
+трёх. Если фрагментация запрещена, проходят только X25519: это
+подтверждает H2.
+
+\input{generated/tab_frames}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=6.5cm,
+  ybar, ymin=0, ymax=7.2, ytick={0,1,2,3,4,5,6},
+  symbolic x coords={x25519,mlkem,hybrid},
+  xtick=data,
+  xticklabels={X25519,ML-KEM-768,гибрид},
+  ylabel={кадров на рукопожатие},
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,font=\footnotesize},
+  bar width=14pt,
+  enlarge x limits=0.25,
+  nodes near coords,
+  nodes near coords style={font=\footnotesize},
+  tick label style={font=\footnotesize},
+]
+\addplot+[fill=cm,draw=none] table[x=mode,y=high] {../results/plots/frames.dat};
+\addplot+[fill=ch,draw=none] table[x=mode,y=low] {../results/plots/frames.dat};
+\legend{MTU 1500,MTU 576}
+\end{axis}
+\end{tikzpicture}
+\caption{Суммарное число кадров на рукопожатие при MTU 1500 и 576}
+\label{fig:frames}
+\end{figure}
+
+Отдельно отметим DTLS~1.3: при полезной нагрузке 519 байт даже
+шифртекст 1088 байт делится на три кадра, а не на два. Это увеличивает
+и трафик, и число подтверждений в режиме stop-and-wait.
+
+\subsection{Время рукопожатия}
+
+Таблицы~\ref{tab:time1500} и~\ref{tab:time576} показывают полное время
+рукопожатия в режиме с разрешённой фрагментацией и без остановок.
+При 100 Мбит/с все режимы укладываются примерно в 20~мс, которые
+определяются задержкой RTT, а не криптографией или передачей. При
+250 кбит/с картина меняется: X25519 занимает \TimeXLow~мс, ML-KEM~---
+\TimeMlkemLow~мс, гибрид~--- \TimeHybridLow~мс. Отношение гибрида к
+X25519 составляет \RatioHybridXLow, а вклад собственно криптографии~---
+\CryptoShareHybridLow\,\% от полного времени.
+
+\input{generated/tab_time_high}
+\input{generated/tab_time_low}
+
+Это подтверждает H3: на медленном канале доминируют передача и
+задержка, а не вычисления. Разница между ML-KEM и гибридом при
+250 кбит/с мала (несколько миллисекунд), потому что их сообщения
+отличаются всего на 64 байта в каждом направлении. Гораздо важнее
+разница между классическим и постквантовыми режимами по объёму: гибрид
+передаёт 2336 байт против 64 у X25519, что на узком канале даёт
+десятки миллисекунд.
+
+\subsection{Режим stop-and-wait}
+
+Таблица~\ref{tab:stopwait} показывает цену фрагментации при остановке с
+ожиданием подтверждения. X25519 не фрагментируется и не платит за
+подтверждения. ML-KEM добавляет три RTT, гибрид~--- четыре; при RTT
+200~мс это \WaitHybridLow~мс ожидания и полное время
+\TimeHybridLowWait~мс против \TimeXLowWait~мс у X25519. Гипотеза H4
+подтверждается: дополнительное время измеряется сотнями миллисекунд, то
+есть в разы больше, чем вся криптография.
+
+\input{generated/tab_stopwait}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=7cm,
+  ybar, ymin=0, ymax=1200, ytick={0,200,400,600,800,1000},
+  symbolic x coords={x25519,mlkem,hybrid},
+  xtick=data,
+  xticklabels={X25519,ML-KEM-768,гибрид},
+  ylabel={полное время, мс},
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=2,draw=none,font=\footnotesize},
+  bar width=14pt,
+  enlarge x limits=0.25,
+  tick label style={font=\footnotesize},
+  grid=major, grid style={gray!20},
+]
+\addplot+[fill=cm,draw=none] table[x=mode,y=pipelined] {../results/plots/handshake.dat};
+\addplot+[fill=ch,draw=none] table[x=mode,y=stopwait] {../results/plots/handshake.dat};
+\legend{без остановок,stop-and-wait}
+\end{axis}
+\end{tikzpicture}
+\caption{Полное время рукопожатия при MTU 576, 250 кбит/с и RTT 200 мс}
+\label{fig:handshake}
+\end{figure}
+
+% ======================= 6 =======================
+\maybeBreak
+\section{Обсуждение и рекомендации}
+
+Результаты дают три практических вывода.
+
+Во-первых, отказ от постквантового обмена из-за размера сообщений
+неоправдан. На типичном Ethernet-канале с MTU 1500 гибридное
+рукопожатие укладывается в один кадр в каждом направлении, а его
+стоимость на CPU измеряется сотнями микросекунд. Даже на канале
+250 кбит/с с RTT 200~мс гибрид проигрывает X25519 всего в
+\RatioHybridXLow{} раза, и почти всё это время~--- передача 2336 байт,
+а не вычисления.
+
+Во-вторых, MTU 576 действительно является точкой разлома. При нём
+постквантовые сообщения не помещаются в одну дейтаграмму, а при
+запрете фрагментации проходят только X25519. Если канал допускает
+фрагментацию, проблема решается, но цена зависит от стратегии: при
+конвейерной передаче это единицы миллисекунд дополнительной
+сериализации, при stop-and-wait~--- сотни миллисекунд на дополнительные
+RTT. Поэтому в узкополосных профилях следует избегать stop-and-wait и
+по возможности применять конвейерную отправку фрагментов.
+
+В-третьих, при проектировании стоит стремиться к MTU не ниже 1280
+байт (минимум IPv6). При таком MTU полезная нагрузка IPv6/UDP
+составляет 1232 байта, и даже гибридное сообщение 1216 байт помещается
+в одну дейтаграмму. Если поднять MTU нельзя, остаются три варианта:
+фрагментация на уровне протокола с конвейером, использование
+DTLS/CoAP-профиля с явной поддержкой больших сообщений или временный
+fallback на классический обмен с обязательным повторным включением
+гибрида при первой возможности.
+
+С точки зрения безопасности рекомендуется именно гибридный режим, а не
+чистый ML-KEM: он сохраняет классическую стойкость на время, пока
+постквантовые реализации и их анализ не станут зрелыми, и защищает от
+ретроактивной расшифровки \cite{hybriddesign,nist8547}. Чистый ML-KEM
+уместен там, где важна минимальная задержка и где приемлема новизна
+схемы, но и он не решает проблему MTU: его сообщения всё равно больше
+548 байт.
+
+% ======================= 7 =======================
+\maybeBreak
+\section{Ограничения и направления развития}
+
+Полученные числа нельзя переносить на любую платформу: это настольный
+CPU с оптимизированным OpenSSL, а на микроконтроллере соотношение
+может измениться в пользу X25519. Модель канала идеализирована: нет
+потерь, джиттера, повторов и конкуренции, а обработка кадра фиксирована.
+Микробенчмарк включает накладные расходы Python, хотя они и малы.
+Наконец, проверялись только три режима; за рамками остались
+ML-KEM-512/1024, другие гибриды и постквантовая аутентификация.
+
+Естественные продолжения: измерить те же режимы на ARM и RISC-V,
+добавить потери и повторные передачи, смоделировать реальный DTLS-стек,
+сравнить HKDF-комбинатор с X-Wing и проверить влияние паддинга TLS-записей.
+Полезно также измерить энергопотребление: на батарейных устройствах
+цена генерации ключа ML-KEM может оказаться важнее размера сообщения.
+
+% ======================= ЗАКЛЮЧЕНИЕ =======================
+\maybeBreak
+\section*{ЗАКЛЮЧЕНИЕ}
+\addcontentsline{toc}{section}{ЗАКЛЮЧЕНИЕ}
+
+В работе реализован и проверен стенд для сравнения X25519, ML-KEM-768 и
+гибридного обмена в канале с ограничением размера пакета. Стенд включает
+три режима с общим интерфейсом, гибридный комбинатор с привязкой
+транскрипта, модель канала с MTU 1500 и 576 байт, микробенчмарк на
+15\,000 измерений на операцию и \TestsPassed{} тестов. Все числа в
+пояснительной записке и сводке сгенерированы из исходных CSV.
+
+Основные результаты: гибридное рукопожатие стоит \CryptoHybridTotal~мкс
+против \CryptoXTotal~мкс у X25519; при MTU 576 сообщения ML-KEM и
+гибрида требуют трёх кадров, а при запрете фрагментации проходят только
+X25519; на канале 250 кбит/с полное время гибрида составляет
+\TimeHybridLow~мс против \TimeXLow~мс у X25519, причём криптография даёт
+менее \CryptoShareHybridLow\,\% времени; stop-and-wait увеличивает это
+время до \TimeHybridLowWait~мс. Вывод: ограничение MTU~576 байт~---
+существенный, но решаемый инженерный фактор, и он не является
+основанием откладывать переход на гибридный постквантовый обмен.
+
+% ======================= ИСТОЧНИКИ =======================
+\maybeBreak
+\begin{thebibliography}{20}
+\addcontentsline{toc}{section}{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}
+\footnotesize
+\setlength{\itemsep}{1pt}
+
+\bibitem{fips203} Module-Lattice-Based Key-Encapsulation Mechanism Standard : FIPS~203.~--- NIST, 2024.~--- DOI: 10.6028/NIST.FIPS.203.
+
+\bibitem{tlsmlkem} Connolly D. ML-KEM Post-Quantum Key Agreement for TLS~1.3 : draft-ietf-tls-mlkem-05.~--- IETF, 2025.~--- URL: \url{https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/}.
+
+\bibitem{hybriddesign} Stebila D., Fluhrer S., Gueron S. Hybrid key exchange in TLS~1.3 : draft-ietf-tls-hybrid-design-16.~--- IETF, 2025.~--- URL: \url{https://datatracker.ietf.org/doc/draft-ietf-tls-hybrid-design/}.
+
+\bibitem{tls13} Rescorla E. The Transport Layer Security (TLS) Protocol Version~1.3 : RFC~8446.~--- IETF, 2018.~--- URL: \url{https://www.rfc-editor.org/rfc/rfc8446}.
+
+\bibitem{rfc7748} Langley A., Hamburg M., Turner S. Elliptic Curves for Security : RFC~7748.~--- IETF, 2016.~--- URL: \url{https://www.rfc-editor.org/rfc/rfc7748}.
+
+\bibitem{xwing} Connolly D., Orman H., Preuß Mattsson J. X-Wing: The Hybrid KEM You've Been Looking For // Cryptology ePrint Archive.~--- 2024.~--- Report 2024/039.~--- URL: \url{https://eprint.iacr.org/2024/039}.
+
+\bibitem{nist8547} Transition to Post-Quantum Cryptography Standards : NIST IR~8547 (initial public draft).~--- NIST, 2024.~--- DOI: 10.6028/NIST.IR.8547.ipd.
+
+\bibitem{bsi} Kryptographische Verfahren: Empfehlungen und Schlüssellängen : BSI TR-02102-1.~--- BSI, 2025.~--- URL: \url{https://www.bsi.bund.de/tr02102}.
+
+\bibitem{openssl35} OpenSSL 3.5: ML-KEM and hybrid key exchange.~--- OpenSSL Project, 2025.~--- URL: \url{https://openssl-library.org/}.
+
+\bibitem{dtls13} Rescorla E., Tschofenig H., Fossati T., Modadugu N. The Datagram Transport Layer Security (DTLS) Protocol Version~1.3 : RFC~9147.~--- IETF, 2022.~--- URL: \url{https://www.rfc-editor.org/rfc/rfc9147}.
+
+\bibitem{quic} Iyengar J., Thomson M. QUIC: A UDP-Based Multiplexed and Secure Transport : RFC~9000.~--- IETF, 2021.~--- URL: \url{https://www.rfc-editor.org/rfc/rfc9000}.
+
+\bibitem{dplpmtud} Fairhurst G., Jones T., Tüxen M., Rüngeler I., Völker P. Packetization Layer Path MTU Discovery for Datagram Transports : RFC~8899.~--- IETF, 2020.~--- URL: \url{https://www.rfc-editor.org/rfc/rfc8899}.
+
+\bibitem{ipv6} Deering S., Hinden R. Internet Protocol, Version~6 (IPv6) Specification : RFC~8200.~--- IETF, 2017.~--- URL: \url{https://www.rfc-editor.org/rfc/rfc8200}.
+
+\bibitem{ipv4} Postel J. Internet Protocol : RFC~791.~--- IETF, 1981.~--- URL: \url{https://www.rfc-editor.org/rfc/rfc791}.
+
+\bibitem{cryptography} pyca/cryptography documentation: ML-KEM and X25519.~--- 2026.~--- URL: \url{https://cryptography.io/}.
+
+\end{thebibliography}
+
+% ======================= ПРИЛОЖЕНИЕ =======================
+\maybeBreak
+\section*{ПРИЛОЖЕНИЕ А. Команды и структура данных}
+\addcontentsline{toc}{section}{ПРИЛОЖЕНИЕ А. Команды и структура данных}
+
+\begin{lstlisting}
+make test    # pytest, лог: results/test.log
+make bench   # микробенчмарк, results/raw.csv, summary.csv
+make report  # LaTeX-таблицы и данные графиков
+make pdf     # docs/report.pdf, docs/summary.pdf
+python -m pqcbench selftest
+\end{lstlisting}
+
+Файл \texttt{results/raw.csv} содержит по одному измерению в строке:
+\texttt{mode, op, run, iteration, ns}. Файл \texttt{summary.csv}~---
+агрегаты по прогонам, \texttt{channel.csv}~--- матрицу режимов канала.
+Скрипт \texttt{report.py} пересобирает таблицы и графики из этих данных,
+поэтому отчёт воспроизводится одной командой.
+
+\input{generated/tab_crypto}
+\input{generated/tab_p95}
+
+\end{document}

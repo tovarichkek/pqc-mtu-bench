@@ -1,0 +1,3 @@
+cryptography==50.0.0
+liboqs-python==0.16.0.2
+pytest==9.0.2

@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\caption{Медианное время операций рукопожатия и пропускная способность (5 прогонов по 200--3000 итераций)}
+\label{tab:crypto-full}
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Режим & hello, мкс & server, мкс & finish, мкс & рукопожатие, мкс & рукопожатий/с \\
+\midrule
+X25519 & 28,6 & 56,0 & 27,3 & 112 & 8\,927 \\
+ML-KEM-768 & 106 & 38,3 & 30,6 & 176 & 5\,675 \\
+Гибрид & 135 & 111 & 95,0 & 349 & 2\,865 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\caption{Размеры сообщений, число кадров при IPv4/UDP и допустимость на канале с MTU 576}
+\label{tab:frames}
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Режим & C$\to$S, байт & S$\to$C, байт & кадры 1500 & кадры 576 & MTU 576, запрет фрагментации \\
+\midrule
+X25519 & 32 & 32 & 2 & 1+1 & проходит \\
+ML-KEM-768 & 1184 & 1088 & 2 & 3+2 & не проходит \\
+Гибрид & 1216 & 1120 & 2 & 3+3 & не проходит \\
+\bottomrule
+\end{tabular}
+\end{table}

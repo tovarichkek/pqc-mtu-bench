@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Разложение времени гибридного рукопожатия (MTU 576, 250 кбит/с, RTT 200 мс, stop-and-wait)}
+\label{tab:breakdown}
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+Компонент & время, мс \\
+\midrule
+Криптографические операции & 0,35 \\
+Сериализация кадров & 80,1 \\
+Обработка кадров & 0,12 \\
+Распространение (RTT) & 200 \\
+Ожидание подтверждений & 800 \\
+\midrule
+Итого & 1081 \\
+\bottomrule
+\end{tabular}
+\end{table}
